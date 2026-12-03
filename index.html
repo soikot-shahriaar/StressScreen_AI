@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StressScreen AI</title>
+<meta name="description" content="StressScreen AI: a short two-stage stress screening for university students in Bangladesh.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css">
+<script src="config.js"></script>
+<script src="model.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a href="#home" class="brand">
+      <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#0F6E6E"></circle><path d="M8 17c2.7-4.5 5.3-4.5 8 0s5.3 4.5 8 0" stroke="#FFFFFF" stroke-width="2.4" fill="none" stroke-linecap="round"></path></svg>
+      <span data-site-name>StressScreen AI</span>
+    </a>
+    <nav aria-label="Main" class="main-nav">
+      <a href="#home">Home</a>
+      <a href="#about">About the model</a>
+    </nav>
+  </div>
+</header>
+
+<main id="app">
+
+  <!-- HOME -->
+  <section class="screen" data-screen="home">
+    <div class="wrap pad-top">
+      <div class="hero">
+        <div class="stack-20">
+          <p class="eyebrow">For university students in Bangladesh</p>
+          <h1 class="h-hero">How are you coping with study and money pressure?</h1>
+          <p class="lead">Answer 14 quick questions about your studies and finances. A machine learning screening shows whether you may be at risk of stress, and the DASS-21 test then shows your exact stress, anxiety and depression levels.</p>
+          <div class="row-12">
+            <a href="#questions" class="btn btn-primary">Start the 1-minute screening</a>
+            <span class="muted small">Free · anonymous · nothing is stored</span>
+          </div>
+        </div>
+        <div class="card stack-20">
+          <h2 class="h-card">How it works</h2>
+          <div class="how"><span class="num-badge">1</span><div><strong>Answer 14 screening questions</strong><p>University, study year, family income, fees, CGPA pressure and career concern. About 1 minute.</p></div></div>
+          <div class="how"><span class="num-badge">2</span><div><strong>See your screening result</strong><p>Our two-stage screening model, trained on 2,002 students, shows Normal, At risk or High risk.</p></div></div>
+          <div class="how"><span class="num-badge">3</span><div><strong>Take the DASS-21 test</strong><p>21 short statements, about 5 minutes. Recommended if you are flagged, open to everyone.</p></div></div>
+        </div>
+      </div>
+      <div class="grid-2 mt-40">
+        <div class="card stack-12">
+          <h2 class="h-small">Your privacy</h2>
+          <p class="body">Everything runs inside your browser. Your answers are not sent or saved anywhere, and no name, student ID, email or phone number is asked.</p>
+        </div>
+        <div class="card stack-12">
+          <h2 class="h-small">Before you start</h2>
+          <p class="body">This is a screening tool, not a medical diagnosis. If you feel unsafe right now, call <strong data-emergency-number>999</strong> (national emergency). You can also talk to someone you trust or see a doctor or psychologist.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- QUESTIONS -->
+  <section class="screen" data-screen="questions" hidden>
+    <div class="wrap narrow pad-top">
+      <ol class="steps" aria-label="Progress" data-step="1"></ol>
+      <div class="stack-8 mb-24">
+        <h1 class="h-page">14 screening questions</h1>
+        <p class="muted">Choose the answer that fits you best. Bangla is in brackets.</p>
+        <div class="progress" aria-hidden="true"><div class="progress-bar" id="q-progress"></div></div>
+        <span class="muted small" id="q-count" aria-live="polite">0 of 14 answered</span>
+      </div>
+      <form id="q-form" novalidate class="stack-28"></form>
+      <p class="form-error" id="q-error" role="alert" hidden></p>
+      <div class="actions">
+        <a href="#home">Back</a>
+        <button type="button" class="btn btn-primary" id="q-submit">See my screening result</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREENING RESULT -->
+  <section class="screen" data-screen="risk" hidden>
+    <div class="wrap narrow pad-top">
+      <ol class="steps" aria-label="Progress" data-step="2"></ol>
+      <div class="card big stack-24">
+        <div class="space-between">
+          <div class="stack-6">
+            <span class="muted small strong">Your screening result</span>
+            <h1 class="h-page" id="risk-title"></h1>
+          </div>
+          <span class="badge" id="risk-badge"></span>
+        </div>
+        <p class="lead-sm" id="risk-text"></p>
+        <div class="stack-10">
+          <div class="tier-bar" aria-hidden="true">
+            <div class="seg seg-normal" data-seg="Normal"></div><div class="seg seg-risk" data-seg="At risk"></div><div class="seg seg-high" data-seg="High risk"></div>
+          </div>
+          <div class="tier-labels"><span data-tier="Normal">Normal</span><span data-tier="At risk">At risk</span><span data-tier="High risk">High risk</span></div>
+        </div>
+        <div class="stack-12" id="reasons-box">
+          <h2 class="h-small">What raised your result</h2>
+          <div id="reasons" class="stack-10"></div>
+          <p class="muted xsmall">Each answer is compared with the most common answer in our survey: the bar shows how much it pushed the result towards "At risk".</p>
+        </div>
+      </div>
+      <div class="cta-band">
+        <div class="stack-6 grow">
+          <h2 class="h-card" id="cta-title">Next: take the DASS-21 test</h2>
+          <p class="body">21 short statements about the past week, about 5 minutes. It gives your stress, anxiety and depression levels.</p>
+        </div>
+        <div class="row-12">
+          <a href="#dass" class="btn btn-primary" id="cta-btn">Start DASS-21</a>
+          <a href="#home">Not now</a>
+        </div>
+      </div>
+      <p class="muted xsmall mt-16">When we evaluated it, the screening flagged about 8 in 10 students who were at risk. It is an estimate, not a diagnosis.</p>
+    </div>
+  </section>
+
+  <!-- DASS-21 -->
+  <section class="screen" data-screen="dass" hidden>
+    <div class="wrap narrow pad-top">
+      <ol class="steps" aria-label="Progress" data-step="3"></ol>
+      <div class="stack-8 mb-20">
+        <h1 class="h-page">DASS-21 test</h1>
+        <p class="body">Read each statement and choose how much it applied to you <strong>over the past week</strong>. There are no right or wrong answers.</p>
+        <p class="muted">(অনুগ্রহ করে প্রতিটি বিবৃতি পড়ুন এবং গত এক সপ্তাহে বিবৃতিটি আপনার ক্ষেত্রে কতটা প্রযোজ্য ছিল তা নির্বাচন করুন।)</p>
+        <p class="small"><a href="#about" class="text-link" data-goto-dass-info>How the DASS-21 is scored</a></p>
+        <div class="progress" aria-hidden="true"><div class="progress-bar" id="d-progress"></div></div>
+        <span class="muted small" id="d-count" aria-live="polite">0 of 21 answered</span>
+      </div>
+      <section aria-label="Answer scale" class="card scale-key" id="scale-key"></section>
+      <form id="d-form" novalidate class="stack-12"></form>
+      <p class="form-error" id="d-error" role="alert" hidden></p>
+      <div class="actions">
+        <a href="#risk" id="d-back">Back</a>
+        <button type="button" class="btn btn-primary" id="d-submit">See my result</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL RESULT -->
+  <section class="screen" data-screen="result" hidden>
+    <div class="wrap mid pad-top">
+      <ol class="steps" aria-label="Progress" data-step="4"></ol>
+      <div class="stack-8 mb-24">
+        <h1 class="h-page">Your DASS-21 result</h1>
+        <p class="muted">Scores run from 0 to 42. Levels follow the official DASS-21 cut-offs (<a href="#about" data-goto-dass-info>how the scores are calculated</a>).</p>
+      </div>
+      <section id="support-box" class="support" aria-label="Your support options"></section>
+      <section class="grid-3" id="level-cards"></section>
+      <section class="card stack-14 mt-24">
+        <h2 class="h-card">Small steps that can help this week</h2>
+        <ul class="tips">
+          <li>Tell one person you trust how you have been feeling.</li>
+          <li>Talk to your advisor or accounts office about fee instalments or scholarship options.</li>
+          <li>Split big assignments into small tasks and plan one short break each day.</li>
+          <li>Keep a regular sleep time, even during exams.</li>
+        </ul>
+      </section>
+      <section class="space-between mt-24">
+        <span class="muted small">Your answers were not saved. Close this page and they are gone.</span>
+        <a href="#home" class="btn btn-outline" id="restart">Start again</a>
+      </section>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="screen" data-screen="about" hidden>
+    <div class="wrap mid pad-top stack-24">
+      <div class="stack-8">
+        <h1 class="h-page">About the model</h1>
+        <p class="lead-sm">StressScreen AI comes from a final year design project on stress, anxiety and depression among private and public university students in Bangladesh.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card stack-6"><span class="muted small">Students in the survey</span><span class="stat">2,002</span><span class="muted small">1,383 private and 619 public university students</span></div>
+        <div class="card stack-6"><span class="muted small">Stressed students the screening caught</span><span class="stat">8 in 10</span><span class="muted small">129 of the 160 stressed students in our survey</span></div>
+        <div class="card stack-6"><span class="muted small">Non-stressed students it correctly said were fine</span><span class="stat">9 in 10</span><span class="muted small">1,647 of the 1,842 non-stressed students in our survey</span></div>
+      </div>
+      <div class="card stack-12">
+        <h2 class="h-card">How it works</h2>
+        <ul class="tips">
+          <li><strong>Stage 1: Normal or At risk.</strong> A Balanced Bagging model of 10 SVMs uses your 14 answers to screen whether your DASS-21 stress score is likely to be 15 or higher. It was chosen after comparing 60 machine learning pipelines and 15 hybrid models.</li>
+          <li><strong>Stage 2: At risk or High risk.</strong> For students flagged in Stage 1, a Random Forest screens whether the stress is likely to be extremely severe (DASS-21 stress score 34 or higher).</li>
+          <li><strong>Stage 3: the DASS-21 test.</strong> The DASS-21 (Lovibond &amp; Lovibond, 1995) gives the exact stress, anxiety and depression levels using its official cut-offs.</li>
+          <li><strong>Most important answers.</strong> Career concern and CGPA pressure were the answers most linked to stress in our survey.</li>
+        </ul>
+      </div>
+      <div class="card stack-14" id="about-dass">
+        <h2 class="h-card">About the DASS-21 test</h2>
+        <p class="body">The DASS-21 (Depression Anxiety Stress Scales, 21-item version) is a widely used questionnaire developed at the University of New South Wales, Australia. It has 21 short statements. For each one you choose how much it applied to you over the past week, from 0 (did not apply to me at all) to 3 (applied to me very much, or most of the time).</p>
+        <p class="body"><strong>How the scores are calculated.</strong> Each of the three scales has 7 statements. The answers of those 7 statements are added and the total is multiplied by 2, so every score runs from 0 to 42. The score is then compared with the official cut-offs below.</p>
+        <p class="muted xsmall swipe-hint">Swipe the table sideways to see all levels →</p>
+        <div class="table-wrap">
+          <table class="dass-table">
+            <thead><tr><th>Scale (statements)</th><th>Normal</th><th>Mild</th><th>Moderate</th><th>Severe</th><th>Extremely severe</th></tr></thead>
+            <tbody>
+              <tr><th>Stress (1, 6, 8, 11, 12, 14, 18)</th><td>0–14</td><td>15–18</td><td>19–25</td><td>26–33</td><td>34+</td></tr>
+              <tr><th>Anxiety (2, 4, 7, 9, 15, 19, 20)</th><td>0–7</td><td>8–9</td><td>10–14</td><td>15–19</td><td>20+</td></tr>
+              <tr><th>Depression (3, 5, 10, 13, 16, 17, 21)</th><td>0–9</td><td>10–13</td><td>14–20</td><td>21–27</td><td>28+</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted small">Each scale has its own cut-offs, so the same score can mean different levels: for example, 26 is Severe for stress but Extremely severe for anxiety.</p>
+        <p class="muted small"><strong>Reference:</strong> Lovibond, S. H., &amp; Lovibond, P. F. (1995). <em>Manual for the Depression Anxiety Stress Scales</em> (2nd ed.). Sydney: Psychology Foundation.</p>
+      </div>
+      <div class="card stack-12">
+        <h2 class="h-card">Limits</h2>
+        <ul class="tips">
+          <li>This is a screening, not a diagnosis. Only a professional can diagnose stress.</li>
+          <li>Not everyone the screening flags is actually stressed: about 4 in 10 are. That is why we ask you to take the DASS-21 test.</li>
+          <li>The High risk step is less accurate, because only 40 students in our survey had extremely severe stress.</li>
+          <li>Most students in our survey were male, from private universities and studied science and engineering, so the results may be less accurate for other students.</li>
+        </ul>
+      </div>
+      <div><a href="#questions" class="btn btn-primary">Start the screening</a></div>
+    </div>
+  </section>
+
+</main>
+
+<!-- SCREENING POPUP -->
+<dialog id="popup" class="popup" aria-labelledby="popup-title">
+  <div class="popup-body stack-16">
+    <div class="popup-head">
+      <span class="popup-icon" id="popup-icon" aria-hidden="true"></span>
+      <div class="stack-6">
+        <h2 class="popup-title" id="popup-title"></h2>
+        <p class="popup-bn" id="popup-title-bn"></p>
+      </div>
+    </div>
+    <p class="body" id="popup-text"></p>
+    <p class="popup-bn" id="popup-text-bn"></p>
+    <div class="popup-dass stack-6">
+      <strong>What is the DASS-21? <span class="popup-bn-inline">(DASS-21 কী?)</span></strong>
+      <p class="small">The DASS-21 (Depression Anxiety Stress Scales) is a widely used questionnaire with 21 short statements (Lovibond &amp; Lovibond, 1995). You choose how much each one applied to you over the past week. It takes about 5 minutes and shows your stress, anxiety and depression levels, from Normal to Extremely severe.</p>
+      <p class="small popup-bn">(DASS-21 হলো ২১টি ছোট বিবৃতির একটি বহুল ব্যবহৃত প্রশ্নমালা। গত এক সপ্তাহে প্রতিটি বিবৃতি আপনার ক্ষেত্রে কতটা প্রযোজ্য ছিল তা বেছে নিন। এতে প্রায় ৫ মিনিট লাগে এবং এটি আপনার স্ট্রেস, উদ্বেগ ও বিষণ্ণতার মাত্রা দেখায়।)</p>
+    </div>
+    <p class="small popup-safety" id="popup-safety" hidden></p>
+    <div class="popup-actions">
+      <button type="button" class="btn btn-outline" id="popup-close"></button>
+      <button type="button" class="btn btn-primary" id="popup-go"></button>
+    </div>
+  </div>
+</dialog>
+
+<footer class="site-footer">
+  <div class="wrap footer-row">
+    <span>Final Year Design Project · <span data-university>Daffodil International University</span></span>
+    <span>A screening tool, not a diagnosis. Your answers are not saved.</span>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
