@@ -1,13 +1,3 @@
----
-title: StressScreen AI
-emoji: 🌿
-colorFrom: green
-colorTo: blue
-sdk: static
-app_file: index.html
-pinned: false
----
-
 # StressScreen AI
 
 A two-stage stress screening website for university students in Bangladesh, built for a Final Year Design Project at Daffodil International University.
